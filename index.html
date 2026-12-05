@@ -320,7 +320,15 @@ function animate() {
 
     requestAnimationFrame(animate);
 
+    const time = Date.now() * 0.001;
+
     heart3D.rotation.y += 0.005;
+
+    heart3D.rotation.x =
+        Math.sin(time * 0.5) * 0.035;
+
+    pinkLight.intensity =
+        68 + Math.sin(time * 2) * 12;
 
     renderer.render(scene, camera);
 
@@ -514,6 +522,173 @@ back.position.z = -0.53;
 back.rotation.y = Math.PI;
 
 heart3D.add(back);
+
+// YILDIZLAR
+
+const starCount = 900;
+
+const starPositions = new Float32Array(
+    starCount * 3
+);
+
+for (let i = 0; i < starCount; i++) {
+
+    starPositions[i * 3] =
+        (Math.random() - 0.5) * 42;
+
+    starPositions[i * 3 + 1] =
+        (Math.random() - 0.5) * 28;
+
+    starPositions[i * 3 + 2] =
+        -8 - Math.random() * 18;
+
+}
+
+const starGeometry = new THREE.BufferGeometry();
+
+starGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(starPositions, 3)
+);
+
+const starMaterial = new THREE.PointsMaterial({
+
+    color: 0xff8cde,
+
+    size: 0.045,
+
+    transparent: true,
+
+    opacity: 0.9
+
+});
+
+const stars = new THREE.Points(
+    starGeometry,
+    starMaterial
+);
+
+scene.add(stars);
+
+// KÜÇÜK PARLAYAN KALPLER
+
+function addFloatingHeart(x, y, z, size) {
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 128;
+    canvas.height = 128;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.font = "100px Arial";
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.shadowColor = "#ff00b7";
+
+    ctx.shadowBlur = 24;
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillText("♡", 64, 67);
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    const material = new THREE.SpriteMaterial({
+
+        map: texture,
+
+        transparent: true
+
+    });
+
+    const sprite = new THREE.Sprite(material);
+
+    sprite.position.set(x, y, z);
+
+    sprite.scale.set(size, size, 1);
+
+    scene.add(sprite);
+
+}
+
+
+// KALPLERİN KONUMU
+
+addFloatingHeart(-5, 3, -2, 0.8);
+
+addFloatingHeart(5, 2, -3, 0.8);
+
+addFloatingHeart(-5, -3, -2, 0.8);
+
+addFloatingHeart(5, -3, -4, 0.8);
+
+addFloatingHeart(0, 5, -5, 0.8);
+
+// PEMBE IŞIK HALESİ
+
+const glowCanvas = document.createElement("canvas");
+
+glowCanvas.width = 512;
+glowCanvas.height = 256;
+
+const glowContext = glowCanvas.getContext("2d");
+
+const gradient = glowContext.createRadialGradient(
+    256, 128, 5,
+    256, 128, 220
+);
+
+gradient.addColorStop(
+    0,
+    "rgba(255,0,170,0.65)"
+);
+
+gradient.addColorStop(
+    0.45,
+    "rgba(255,0,150,0.22)"
+);
+
+gradient.addColorStop(
+    1,
+    "rgba(255,0,150,0)"
+);
+
+glowContext.fillStyle = gradient;
+
+glowContext.fillRect(
+    0, 0, 512, 256
+);
+
+const glowTexture = new THREE.CanvasTexture(
+    glowCanvas
+);
+
+const glow = new THREE.Mesh(
+
+    new THREE.PlaneGeometry(12, 3),
+
+    new THREE.MeshBasicMaterial({
+
+        map: glowTexture,
+
+        transparent: true,
+
+        depthWrite: false
+
+    })
+
+);
+
+glow.position.set(0, -4.2, -1);
+
+scene.add(glow);
+
+
+    
     
 </script>
 
