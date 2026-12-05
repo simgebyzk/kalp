@@ -161,6 +161,359 @@ const words = [
 "Мин һине яратам",
 "Эп сана юрататăп"
 ];
+
+// SAHNEYİ OLUŞTUR
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x030006);
+
+
+// KAMERA
+
+const camera = new THREE.PerspectiveCamera(
+    42,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+
+camera.position.set(0, 0, 15);
+
+
+// EKRAN
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+document.getElementById("scene")
+.appendChild(renderer.domElement);
+
+
+// KALBİN ŞEKLİ
+
+function heartShape() {
+
+    const heart = new THREE.Shape();
+
+    heart.moveTo(0, -2.45);
+
+    heart.bezierCurveTo(
+        -0.45, -2.05,
+        -3.25, -0.1,
+        -3.25, 1.65
+    );
+
+    heart.bezierCurveTo(
+        -3.25, 3.65,
+        -0.75, 4.05,
+        0, 2.55
+    );
+
+    heart.bezierCurveTo(
+        0.75, 4.05,
+        3.25, 3.65,
+        3.25, 1.65
+    );
+
+    heart.bezierCurveTo(
+        3.25, -0.1,
+        0.45, -2.05,
+        0, -2.45
+    );
+
+    return heart;
+}
+
+
+// 3D DERİNLİK
+
+const heartGeometry = new THREE.ExtrudeGeometry(
+    heartShape(),
+    {
+        depth: 1,
+        bevelEnabled: true,
+        bevelSegments: 8,
+        bevelSize: 0.18,
+        bevelThickness: 0.22,
+        curveSegments: 32
+    }
+);
+
+heartGeometry.center();
+
+
+// PEMBE MALZEME
+
+const heartMaterial = new THREE.MeshStandardMaterial({
+
+    color: 0x9b075d,
+
+    metalness: 0.28,
+
+    roughness: 0.28,
+
+    emissive: 0x400020,
+
+    emissiveIntensity: 0.65
+
+});
+
+
+// KALBİ SAHNEYE EKLE
+
+const heart3D = new THREE.Mesh(
+    heartGeometry,
+    heartMaterial
+);
+
+scene.add(heart3D);
+
+// ORTAM IŞIĞI
+
+const ambientLight = new THREE.AmbientLight(
+    0xffffff,
+    1.25
+);
+
+scene.add(ambientLight);
+
+
+// PEMBE IŞIK
+
+const pinkLight = new THREE.PointLight(
+    0xff1493,
+    75,
+    35
+);
+
+pinkLight.position.set(0, 2, 7);
+
+scene.add(pinkLight);
+
+
+// YAN IŞIK
+
+const sideLight = new THREE.PointLight(
+    0xff00b7,
+    55,
+    30
+);
+
+sideLight.position.set(-6, 1, -3);
+
+scene.add(sideLight);
+
+// ANİMASYON
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    heart3D.rotation.y += 0.005;
+
+    renderer.render(scene, camera);
+
+}
+
+animate();
+
+
+// EKRAN BOYUTU
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});  
+
+// KALBİN YÜZEYİ İÇİN YAZI DOKUSU
+
+function createLoveTexture() {
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 1800;
+    canvas.height = 1800;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, 1800, 1800);
+
+    // KALP ŞEKLİNDE KIRPMA
+
+    ctx.save();
+
+    ctx.translate(900, 1084);
+    ctx.scale(230, -230);
+
+    ctx.beginPath();
+
+    ctx.moveTo(0, -2.45);
+
+    ctx.bezierCurveTo(
+        -0.45, -2.05,
+        -3.25, -0.1,
+        -3.25, 1.65
+    );
+
+    ctx.bezierCurveTo(
+        -3.25, 3.65,
+        -0.75, 4.05,
+        0, 2.55
+    );
+
+    ctx.bezierCurveTo(
+        0.75, 4.05,
+        3.25, 3.65,
+        3.25, 1.65
+    );
+
+    ctx.bezierCurveTo(
+        3.25, -0.1,
+        0.45, -2.05,
+        0, -2.45
+    );
+
+    ctx.closePath();
+
+    ctx.clip();
+
+    ctx.restore();
+
+    // YAZILAR
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let row = 0; row < 25; row++) {
+
+        for (let col = 0; col < 5; col++) {
+
+            const index = (row * 5 + col) % words.length;
+
+            const word = words[index];
+
+            const x = 180 + col * 360 + (row % 2) * 80;
+
+            const y = 280 + row * 52;
+
+            ctx.font = "bold 29px Georgia";
+
+            ctx.shadowColor = "#ff00a8";
+
+            ctx.shadowBlur = 13;
+
+            ctx.fillStyle = row % 2 === 0
+                ? "#fff0fa"
+                : "#ff79d2";
+
+            ctx.fillText(word, x, y);
+
+        }
+    }
+
+    // ORTADAKİ BÜYÜK YAZILAR
+
+    ctx.shadowColor = "#ff00b7";
+    ctx.shadowBlur = 30;
+
+    ctx.font = "bold italic 105px Georgia";
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillText("I LOVE YOU", 900, 780);
+
+    ctx.font = "bold italic 95px Georgia";
+
+    ctx.fillStyle = "#ff38bd";
+
+    ctx.fillText("Seni seviyorum", 900, 920);
+
+    ctx.font = "italic 65px Georgia";
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillText("Je t'aime · Te amo", 900, 1040);
+
+    // DOKU
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    texture.anisotropy =
+        renderer.capabilities.getMaxAnisotropy();
+
+    return texture;
+}
+
+
+// DOKUYU OLUŞTUR
+
+const loveTexture = createLoveTexture();
+
+
+// KALBİN ÖN YÜZÜ
+
+const frontMaterial = new THREE.MeshBasicMaterial({
+
+    map: loveTexture,
+
+    transparent: true,
+
+    depthWrite: false,
+
+    side: THREE.DoubleSide
+
+});
+
+const front = new THREE.Mesh(
+
+    new THREE.PlaneGeometry(6.5, 6.5),
+
+    frontMaterial
+
+);
+
+front.position.z = 0.53;
+
+heart3D.add(front);
+
+
+// KALBİN ARKA YÜZÜ
+
+const back = new THREE.Mesh(
+
+    new THREE.PlaneGeometry(6.5, 6.5),
+
+    frontMaterial
+
+);
+
+back.position.z = -0.53;
+
+back.rotation.y = Math.PI;
+
+heart3D.add(back);
     
 </script>
 
